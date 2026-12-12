@@ -558,8 +558,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   -webkit-mask-image: radial-gradient(circle closest-side, #000 42%, transparent 96%);
           mask-image: radial-gradient(circle closest-side, #000 42%, transparent 96%);
 }
-.orbita__centro img { width: clamp(150px, 18vw, 230px); filter: drop-shadow(0 8px 0 rgba(115, 17, 85, .28)); }
-.orbita__centro p { margin: 18px 0 0; max-width: 17ch; font-family: var(--display); font-size: clamp(1.3rem, 1rem + 1vw, 1.75rem); line-height: 1.12; color: var(--vinho); text-wrap: balance; }
+/* mesma forma dos anéis do fundo: quadrado com cantos de 34% */
+.orbita__perfil { position: relative; width: clamp(180px, 20vw, 260px); height: auto; aspect-ratio: 1; border-radius: 34%; border: 5px solid var(--vinho); box-shadow: 0 8px 0 rgba(115, 17, 85, .28); }
 .orbita__item { display: grid; grid-template-columns: 60px 1fr; gap: 16px; align-items: start; padding: 22px 0; border-top: 2px solid rgba(61, 0, 102, .14); }
 .orbita__icone { width: 60px; height: 60px; }
 .orbita__icone--casa, .orbita__icone--formas { background: var(--vinho); -webkit-mask: var(--forma) center / contain no-repeat; mask: var(--forma) center / contain no-repeat; }
@@ -1091,8 +1091,7 @@ fbq('track', 'PageView');
     <div class="orbita">
       <div class="orbita__centro">
         <svg class="orbita__aneis" aria-hidden="true"><use href="#aneis"/></svg>
-        <img src="assets/img/selo-casa-amarelo.webp" width="520" height="520" alt="Selo da Casa Caramelo" loading="lazy">
-        <p>Mais que uma marca: um lar pra quem ama os animais.</p>
+        <img class="orbita__perfil" src="assets/img/perfil-casa-caramelo-320.webp" srcset="assets/img/perfil-casa-caramelo-320.webp 320w, assets/img/perfil-casa-caramelo-640.webp 640w" sizes="(min-width: 768px) 260px, 200px" width="640" height="640" alt="O cão caramelo e o gato laranja da Casa Caramelo juntos" loading="lazy">
       </div>
       <div class="orbita__item orbita__item--casa">
         <span class="orbita__icone orbita__icone--casa" aria-hidden="true"></span>
