@@ -657,7 +657,11 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
     padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
     background: var(--vinho-escuro);
+    /* escondida no topo (lá já tem o botão do WhatsApp); sobe quando o topo sai da tela */
+    transform: translateY(110%); visibility: hidden;
+    transition: transform .35s cubic-bezier(.2,.9,.25,1), visibility 0s linear .35s;
   }
+  .barra.barra--visivel { transform: none; visibility: visible; transition: transform .35s cubic-bezier(.2,.9,.25,1), visibility 0s; }
   .barra .btn { justify-content: center; padding: 0.95em 0.5em; font-size: clamp(0.8rem, 3.7vw, 0.95rem); white-space: nowrap; box-shadow: none; }
 }
 
@@ -1215,11 +1219,20 @@ fbq('track', 'PageView');
   <svg class="ico" aria-hidden="true"><use href="#i-zap"/></svg>
 </a>
 <nav class="barra" aria-label="Atalhos">
-  <a class="btn btn--rosa" href="https://tintim.link/s/yB8zr3EW" target="_blank" rel="noopener">Agendar consulta</a>
-  <a class="btn btn--amarelo" href="https://tintim.link/s/yB8zr3EW" target="_blank" rel="noopener">Fazer pedido</a>
+  <a class="btn btn--rosa" href="https://tintim.link/s/yB8zr3EW" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-zap"/></svg>Agendar consulta</a>
+  <a class="btn btn--amarelo" href="https://tintim.link/s/yB8zr3EW" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-zap"/></svg>Fazer pedido</a>
 </nav>
 
 <script>
+  (function () {
+    // barra de baixo (celular): aparece só depois que o botão de WhatsApp do topo sai da tela, por cima
+    var barra = document.querySelector('.barra'), alvo = document.querySelector('.hero__intro .btn');
+    if (!barra || !alvo || !('IntersectionObserver' in window)) { if (barra) barra.classList.add('barra--visivel'); return; }
+    new IntersectionObserver(function (es) {
+      var e = es[0];
+      barra.classList.toggle('barra--visivel', !e.isIntersecting && e.boundingClientRect.top < 0);
+    }).observe(alvo);
+  })();
   (function () {
     // capa: dog, farmácia e causa, trocando sozinhas. As fotos das outras capas só carregam depois da página pronta.
     var hero = document.querySelector('.hero'), cena = document.querySelector('.hero__cena'), selos = document.querySelector('.hero__selos'), tempos = [6500, 5000, 5000], atual = 0, timer = null, visivel = true, pronto = false;
