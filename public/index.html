@@ -161,11 +161,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 .hero__titulos {
   position: relative; z-index: 1;
-  display: grid; align-items: center;
   margin-top: clamp(14px, 3.6vh, 46px);
   padding-inline: var(--gutter);
 }
-.hero__titulos > * { grid-area: 1 / 1; }
 .hero__titulo {
   text-align: center;
   font-family: var(--display);
@@ -278,25 +276,39 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .menu__zap .ico { width: 24px; height: 24px; }
 }
 
-/* capas que se revezam sozinhas: o dog, a farmácia e a causa */
-.capa-fotos {
-  position: absolute; z-index: 3;
-  inset: 7% var(--gutter) 15%;
-  display: grid; gap: clamp(10px, 1.4vw, 16px);
+/* capas que se revezam sozinhas: o dog, a farmácia e a causa.
+   As outras capas ocupam o mesmo espaço do dog: título, respiro, fotos, o mesmo respiro, pílulas. */
+.hero__cena { position: relative; display: flex; flex-direction: column; flex: 1; --respiro: clamp(12px, 3.4vw, 26px); --sombra: clamp(8px, 1.2vw, 16px); }
+.cena {
+  position: absolute; z-index: 2;
+  inset: 0 0 calc(var(--selos-topo, 80px) + var(--respiro));
+  display: flex; flex-direction: column; align-items: center;
+  padding: clamp(14px, 3.6vh, 46px) var(--gutter) 0;
   pointer-events: none;
 }
-.capa-fotos .janela { margin: 0; --moldura: var(--creme); --moldura-2: var(--vinho); min-height: 0; }
-.capa-1 { grid-template-columns: 1fr 1fr; }
+.cena .hero__titulo { flex: none; margin: 0; }
+.capa-fotos {
+  flex: 1; min-height: 0; width: 100%; max-width: 640px;
+  margin-top: var(--respiro);
+  padding: 0 var(--sombra) var(--sombra) 0;
+  display: grid; gap: clamp(10px, 1.4vw, 16px);
+}
+.capa-fotos .janela { margin: 0; min-height: 0; --moldura: var(--creme); --moldura-2: var(--vinho); }
+.capa-fotos--duas { grid-template-columns: 1fr 1fr; }
 .capa-fotos--mosaico { grid-template-columns: repeat(3, 1fr); grid-template-rows: 1.9fr 1fr; }
 .capa-fotos--mosaico .janela:first-child { grid-column: 1 / -1; }
-.capa-0, .capa-1, .capa-2 { transition: opacity .55s ease, scale .7s cubic-bezier(.3,1.4,.5,1), translate .7s cubic-bezier(.2,.9,.25,1.1); }
-.capa-1, .capa-2 { opacity: 0; }
-.hero__titulo.capa-1, .hero__titulo.capa-2 { scale: .86; }
-.capa-fotos.capa-1, .capa-fotos.capa-2 { translate: 0 18px; }
+.capa-0, .cena, .cena > * { transition: opacity .55s ease, scale .7s cubic-bezier(.3,1.4,.5,1), translate .7s cubic-bezier(.2,.9,.25,1.1); }
+.cena { opacity: 0; }
+.cena .hero__titulo { scale: .86; }
+.cena .capa-fotos { translate: 0 18px; }
 .hero[data-capa="1"] .capa-0, .hero[data-capa="2"] .capa-0 { opacity: 0; }
 .hero[data-capa="1"] .hero__cao, .hero[data-capa="2"] .hero__cao { translate: 0 6%; }
-.hero[data-capa="1"] .capa-1, .hero[data-capa="2"] .capa-2 { opacity: 1; scale: 1; translate: 0 0; }
-@media (min-width: 1280px) { .capa-fotos { inset: 6% 8% 17% 16%; } }
+.hero[data-capa="1"] .capa-1, .hero[data-capa="2"] .capa-2 { opacity: 1; }
+.hero[data-capa="1"] .capa-1 > *, .hero[data-capa="2"] .capa-2 > * { scale: 1; translate: 0 0; }
+@media (min-width: 1280px) {
+  /* no computador as fotos ficam no vão entre a frase da esquerda e o selo da direita */
+  .capa-fotos { max-width: min(820px, calc(100vw - 2 * (max(var(--gutter), 50vw - var(--largura) / 2) + clamp(250px, 22vw, 320px) + 40px))); }
+}
 
 /* animação de entrada, uma só */
 @media (prefers-reduced-motion: no-preference) {
@@ -718,13 +730,12 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
     </nav>
   </div>
 
+  <div class="hero__cena">
   <div class="hero__titulos">
     <h1 class="hero__titulo adesivo capa-0">
       <span class="l1">Aqui o seu</span>
       <span class="l2">aumigo é rei!</span>
     </h1>
-    <p class="hero__titulo hero__titulo--menor adesivo capa-1" aria-hidden="true">A farmácia pet mais completa de Mineiros.</p>
-    <p class="hero__titulo hero__titulo--menor adesivo capa-2" aria-hidden="true">O pet shop que mais apoia a causa animal em Mineiros.</p>
   </div>
 
   <div class="hero__palco">
@@ -732,16 +743,6 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
     <div class="hero__quadro">
     <img class="hero__cao capa-0" src="assets/img/cao-rei.webp" srcset="assets/img/cao-rei-480.webp 480w, assets/img/cao-rei-760.webp 760w, assets/img/cao-rei.webp 1264w" sizes="(max-width: 1279px) min(100vw, 620px), 760px" width="1264" height="1148" fetchpriority="high"
          alt="Cachorro caramelo de língua de fora usando uma coroa dourada">
-      <div class="capa-fotos capa-1" aria-hidden="true">
-        <figure class="janela"><img alt="" width="400" height="533" data-src="assets/img/loja-farmacia-400.webp" data-srcset="assets/img/loja-farmacia-400.webp 400w, assets/img/loja-farmacia-800.webp 800w" sizes="(max-width: 1279px) 44vw, 330px"></figure>
-        <figure class="janela"><img alt="" width="400" height="500" data-src="assets/img/fernando-farmacia-400.webp" data-srcset="assets/img/fernando-farmacia-400.webp 400w, assets/img/fernando-farmacia.webp 880w" sizes="(max-width: 1279px) 44vw, 330px"></figure>
-      </div>
-      <div class="capa-fotos capa-fotos--mosaico capa-2" aria-hidden="true">
-        <figure class="janela"><img alt="" width="560" height="315" data-src="assets/img/feijocao-equipe-560.webp" data-srcset="assets/img/feijocao-equipe-560.webp 560w, assets/img/feijocao-equipe-1120.webp 1120w" sizes="(max-width: 1279px) 90vw, 680px"></figure>
-        <figure class="janela"><img alt="" width="560" height="312" data-src="assets/img/rs-equipe-560.webp" data-srcset="assets/img/rs-equipe-560.webp 560w" sizes="(max-width: 1279px) 30vw, 220px"></figure>
-        <figure class="janela"><img alt="" width="560" height="328" data-src="assets/img/rs-caorrida-560.webp" data-srcset="assets/img/rs-caorrida-560.webp 560w" sizes="(max-width: 1279px) 30vw, 220px"></figure>
-        <figure class="janela"><img alt="" width="400" height="256" data-src="assets/img/rs-paletes-400.webp" data-srcset="assets/img/rs-paletes-400.webp 400w" sizes="(max-width: 1279px) 30vw, 220px"></figure>
-      </div>
     </div>
     <nav class="hero__selos" aria-label="O que tem na Casa Caramelo">
       <a href="#consultorio">consultório</a>
@@ -751,6 +752,24 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
       <span class="e" aria-hidden="true">&amp;</span>
       <a href="#farmacia">medicamentos</a>
     </nav>
+  </div>
+
+  <div class="cena capa-1" aria-hidden="true">
+    <p class="hero__titulo hero__titulo--menor adesivo">A farmácia pet mais completa de Mineiros.</p>
+    <div class="capa-fotos capa-fotos--duas">
+      <figure class="janela"><img alt="" width="400" height="533" data-src="assets/img/loja-farmacia-400.webp" data-srcset="assets/img/loja-farmacia-400.webp 400w, assets/img/loja-farmacia-800.webp 800w" sizes="(max-width: 1279px) 44vw, 330px"></figure>
+      <figure class="janela"><img alt="" width="400" height="500" data-src="assets/img/fernando-farmacia-400.webp" data-srcset="assets/img/fernando-farmacia-400.webp 400w, assets/img/fernando-farmacia.webp 880w" sizes="(max-width: 1279px) 44vw, 330px"></figure>
+    </div>
+  </div>
+  <div class="cena capa-2" aria-hidden="true">
+    <p class="hero__titulo hero__titulo--menor adesivo">O pet shop que mais apoia a causa animal em Mineiros.</p>
+    <div class="capa-fotos capa-fotos--mosaico">
+      <figure class="janela"><img alt="" width="560" height="315" data-src="assets/img/feijocao-equipe-560.webp" data-srcset="assets/img/feijocao-equipe-560.webp 560w, assets/img/feijocao-equipe-1120.webp 1120w" sizes="(max-width: 1279px) 90vw, 680px"></figure>
+      <figure class="janela"><img alt="" width="560" height="312" data-src="assets/img/rs-equipe-560.webp" data-srcset="assets/img/rs-equipe-560.webp 560w" sizes="(max-width: 1279px) 30vw, 220px"></figure>
+      <figure class="janela"><img alt="" width="560" height="328" data-src="assets/img/rs-caorrida-560.webp" data-srcset="assets/img/rs-caorrida-560.webp 560w" sizes="(max-width: 1279px) 30vw, 220px"></figure>
+      <figure class="janela"><img alt="" width="400" height="256" data-src="assets/img/rs-paletes-400.webp" data-srcset="assets/img/rs-paletes-400.webp 400w" sizes="(max-width: 1279px) 30vw, 220px"></figure>
+    </div>
+  </div>
   </div>
 
   <div class="hero__intro">
@@ -1169,7 +1188,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 <script>
   (function () {
     // capa: dog, farmácia e causa, trocando sozinhas. As fotos das outras capas só carregam depois da página pronta.
-    var hero = document.querySelector('.hero'), tempos = [6500, 5000, 5000], atual = 0, timer = null, visivel = true, pronto = false;
+    var hero = document.querySelector('.hero'), cena = document.querySelector('.hero__cena'), selos = document.querySelector('.hero__selos'), tempos = [6500, 5000, 5000], atual = 0, timer = null, visivel = true, pronto = false;
     if (!hero) return;
     function carrega() {
       var imgs = hero.querySelectorAll('img[data-src]'), falta = imgs.length;
@@ -1181,10 +1200,14 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
         if (!falta) ok();
       });
     }
+    function mede() {
+      cena.style.setProperty('--selos-topo', Math.round(cena.getBoundingClientRect().bottom - selos.getBoundingClientRect().top) + 'px');
+    }
+    window.addEventListener('resize', function () { requestAnimationFrame(mede); });
     function agenda() {
       clearTimeout(timer);
       if (!pronto || !visivel || document.hidden) return;
-      timer = setTimeout(function () { atual = (atual + 1) % 3; hero.dataset.capa = atual; agenda(); }, tempos[atual]);
+      timer = setTimeout(function () { mede(); atual = (atual + 1) % 3; hero.dataset.capa = atual; agenda(); }, tempos[atual]);
     }
     window.addEventListener('load', function () {
       setTimeout(function () { carrega().then(function () { pronto = true; agenda(); }); }, 1200);
