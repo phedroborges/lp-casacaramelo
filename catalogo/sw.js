@@ -1,7 +1,7 @@
 /* Catálogo Casa Caramelo: funciona como app e abre mesmo sem internet.
    Página e lista de rações: busca sempre a versão nova; sem internet, usa a última salva.
    Fotos, fontes e ícones: usa a cópia salva e atualiza em segundo plano. */
-var VERSAO = "cc-catalogo-v2";
+var VERSAO = "cc-catalogo-v3";
 var BASICO = ["/", "/index.html", "/racoes.json", "/manifest.webmanifest",
   "/assets/JustSans-Regular.woff", "/assets/JustSans-Bold.woff", "/assets/KetchupManis.woff",
   "/assets/logo-casa-caramelo.svg", "/assets/icon-192.png", "/assets/favicon-32.png"];
@@ -25,7 +25,7 @@ function redePrimeiro(req, chave) {
 }
 function salvoPrimeiro(e) {
   var req = e.request;
-  return caches.match(req, { ignoreSearch: true }).then(function (salvo) {
+  return caches.match(req).then(function (salvo) {
     var rede = fetch(req).then(function (r) {
       if (r.ok) { var copia = r.clone(); caches.open(VERSAO).then(function (c) { c.put(req, copia); }); }
       return r;
