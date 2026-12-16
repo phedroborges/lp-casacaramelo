@@ -63,15 +63,24 @@ button { cursor: pointer; }
 .chip[aria-pressed="true"] { background: var(--roxo); color: #fff; box-shadow: 0 3px 0 var(--roxo-escuro); }
 .chip .n { opacity: .65; font-weight: 400; margin-left: 4px; }
 .chip.cat-Medicamentosa[aria-pressed="true"] { background: #0f7f78; border-color: #0f7f78; box-shadow: 0 3px 0 #064a46; }
-.filtros-extra { display: none; }
-.filtros.aberto .filtros-extra { display: block; }
+.tipos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.tipo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 74px; padding: 8px 4px; border: 2px solid var(--roxo); border-radius: 16px; background: #fff; color: var(--roxo); font-weight: 700; font-size: .9rem; line-height: 1.1; text-align: center; }
+.tipo .ic { font-size: 1.5rem; line-height: 1; }
+.tipo .n { font-weight: 400; font-size: .75rem; opacity: .7; }
+.tipo[aria-pressed="true"] { background: var(--roxo); color: #fff; box-shadow: 0 4px 0 var(--roxo-escuro); }
+.selects { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.sel { display: block; position: relative; }
+.sel span { display: block; font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: #6b3d8f; margin-bottom: 4px; }
+.sel select { width: 100%; appearance: none; -webkit-appearance: none; padding: 11px 34px 11px 14px; border: 2px solid var(--roxo); border-radius: 14px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239100E5' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center / 12px; color: var(--roxo-escuro); font-weight: 700; font-size: .95rem; }
+.sel select.ativo { background-color: var(--roxo); color: #fff; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E"); }
+.chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
 .linha-res { max-width: 1180px; margin: 4px auto 0; padding: 6px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .92rem; }
 .linha-res button { border: 0; background: none; color: var(--rosa); font-weight: 700; text-decoration: underline; padding: 6px 0; }
 
 /* ---------- lista ---------- */
 .lista { max-width: 1180px; margin: 0 auto; padding: 4px 14px 90px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (min-width: 640px) { .lista { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 920px) { .lista { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } .filtros-extra { display: block; } .btn-filtros { display: none; } }
+@media (min-width: 920px) { .lista { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } .tipos { grid-template-columns: repeat(3, 200px); } .selects { grid-template-columns: 260px 260px; } }
 @media (min-width: 1180px) { .lista { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .card { display: flex; flex-direction: column; text-align: left; border: 0; padding: 0; background: #fff; border-radius: var(--raio); overflow: hidden; box-shadow: 0 3px 0 rgba(61,0,102,.18); transition: transform .15s ease; }
 .card:active { transform: scale(.98); }
@@ -146,23 +155,22 @@ button { cursor: pointer; }
 <header class="topo">
   <div class="topo-linha">
     <a class="marca" href="./" aria-label="Início do catálogo"><img src="assets/logo-casa-caramelo.svg" alt="Casa Caramelo" width="156" height="22"><span>Rações</span></a>
-    <button class="btn-filtros" id="btnFiltros" aria-expanded="false" aria-controls="filtros">Filtros <b id="nFiltros" hidden>0</b></button>
   </div>
   <label class="busca">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg>
-    <input id="q" type="search" placeholder="Buscar: golden, filhote, castrado, 15kg…" aria-label="Buscar ração" autocomplete="off" enterkeyhint="search">
+    <input id="q" type="search" placeholder="Buscar: marca, sabor, filhote, 15kg…" aria-label="Buscar ração" autocomplete="off" enterkeyhint="search">
     <button class="limpar" id="limparQ" type="button" aria-label="Limpar busca" hidden>×</button>
   </label>
 </header>
 
 <section class="filtros" id="filtros" aria-label="Filtros">
-  <div class="grupo"><h2>Para quem</h2><div class="chips" data-f="especie"></div></div>
-  <div class="grupo"><h2>Categoria</h2><div class="chips" data-f="grupo"></div></div>
-  <div class="filtros-extra">
-    <div class="grupo"><h2>Idade</h2><div class="chips" data-f="idade"></div></div>
-    <div class="grupo"><h2>Porte do cão</h2><div class="chips" data-f="porte"></div></div>
-    <div class="grupo"><h2>Marca</h2><div class="chips" data-f="marca"></div></div>
+  <div class="tipos" data-f="tipo"></div>
+  <div class="selects">
+    <label class="sel"><span>Marca</span><select id="selMarca" data-f="marca"></select></label>
+    <label class="sel"><span>Categoria</span><select id="selGrupo" data-f="grupo"></select></label>
   </div>
+  <div class="grupo"><h2>Idade</h2><div class="chips" data-f="idade"></div></div>
+  <div class="grupo" id="grupoPorte"><h2>Porte do cão</h2><div class="chips" data-f="porte"></div></div>
 </section>
 
 <div class="linha-res"><span id="contagem" aria-live="polite"></span><button id="limparTudo" type="button" hidden>Limpar filtros</button></div>
@@ -189,14 +197,25 @@ button { cursor: pointer; }
   });
 
   var DADOS = [], iniciado = false;
-  var estado = { q: "", especie: [], grupo: [], idade: [], porte: [], marca: [] };
+  var estado = { q: "", tipo: [], grupo: [], idade: [], porte: [], marca: [] };
   var ORDEM = {
-    especie: ["Cão", "Gato"],
+    tipo: ["Cães", "Gatos", "Areia"],
     grupo: ["Super Premium", "Premium Especial", "Premium", "Medicamentosa", "Areia"],
     idade: ["Filhote", "Adulto", "Castrado", "Idoso"],
     porte: ["Pequeno", "Médio", "Grande"]
   };
-  var ROTULO = { "Cão": "🐶 Cães", "Gato": "🐱 Gatos", "Premium Especial": "Premium Especial / Plus", "Medicamentosa": "💊 Medicamentosa", "Areia": "Areia / Granulado" };
+  var ROTULO = { "Premium Especial": "Premium Especial / Plus", "Medicamentosa": "Medicamentosa (vet)", "Areia": "Areia / Granulado" };
+  var TIPO = { "Cães": ["🐶", "Ração para cães"], "Gatos": ["🐱", "Ração para gatos"], "Areia": ["🧺", "Areia para gatos"] };
+  /* abreviações usadas na loja e na planilha */
+  var SIN = {
+    fn: ["formula natural"], formula: ["formula natural"], fm: ["fresh meat"], rp: ["pequen", "mini"], rpm: ["pequen", "mini"], rmg: ["medi"], rg: ["grand"], rm: ["medi"],
+    ad: ["adult"], adulto: ["adult"], filh: ["filhote"], filhote: ["filhote"], junior: ["filhote", "junior"], senior: ["idoso", "senior"], idoso: ["idoso", "senior"],
+    castr: ["castrad"], castrado: ["castrad"], cao: ["cao", "caes"], caes: ["cao", "caes"], cachorro: ["cao", "caes"], dog: ["cao", "caes"], gato: ["gato"], cat: ["gato"],
+    vet: ["vet", "medicamentosa", "veterinar"], light: ["light", "peso", "obesidade"], obeso: ["obesidade", "peso"],
+    special: ["special dog", "bionatural", "ultralife"], ultralif: ["ultralife"], bionat: ["bionatural"], quatre: ["quatree"], supr: ["supreme"],
+    vitamax: ["vittamax"], vita: ["vittamax"], mline: ["m-line"], "m-line": ["m-line"], royal: ["royal canin"], premier: ["premier"], areia: ["areia", "granulado"],
+    ketbom: ["katbom"], katbom: ["katbom"], pipi: ["pipicat"], viva: ["viva!verde", "viva verde"], "viva!": ["viva!verde"], bio: ["bio-litter", "bio litter"], fina: ["fino"], fino: ["fino"], grossa: ["grosso"], grosso: ["grosso"], mista: ["misto"], misto: ["misto"], kat: ["katbom"]
+  };
 
   function norm(s) { return (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -206,12 +225,14 @@ button { cursor: pointer; }
     fetch("racoes.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
       DADOS = d.produtos.map(function (p) {
         var pesos = p.pesos.map(function (x) { return x.peso; }).join(" ");
-        p._busca = norm([p.nome, p.marca, p.sabor, p.quem, p.racas, p.categoria, p.grupo, p.especie, p.especie === "Cão" ? "cachorro cao dog" : "gato cat", p.idade.join(" "), p.porte.join(" "), pesos, pesos.replace(/ kg/g, "kg"), p.pesos.map(function (x) { var n = x.peso.split(/[ ,]/)[0]; return n + "kg " + n + " kg"; }).join(" "), p.descricao.split("\n")[0]].join(" "));
+        p.tipo = p.grupo === "Areia" ? "Areia" : (p.especie === "Gato" ? "Gatos" : "Cães");
+        p._busca = " " + norm([p.tipo, p.nome, p.marca, p.sabor, p.quem, p.racas, p.categoria, p.grupo, p.especie, p.especie === "Cão" ? "cachorro cao caes dog" : "gato gatos cat", p.idade.join(" "), p.porte.join(" "), pesos, pesos.replace(/ kg/g, "kg"), p.pesos.map(function (x) { var n = x.peso.split(/[ ,]/)[0]; return n + "kg " + n + " kg"; }).join(" "), p.descricao.split("\n")[0]].join(" "));
         return p;
       });
+      DADOS.sort(function (a, b) { return a.marca.localeCompare(b.marca, "pt") || a.nome.localeCompare(b.nome, "pt") || a.especie.localeCompare(b.especie) || a.quem.localeCompare(b.quem, "pt") || a.racas.localeCompare(b.racas, "pt"); });
       ORDEM.marca = Array.from(new Set(DADOS.map(function (p) { return p.marca; }))).sort(function (a, b) { return a.localeCompare(b, "pt"); });
       var dt = d.atualizado.split("-");
-      document.getElementById("rodape").textContent = DADOS.length + " rações e areias · " + DADOS.reduce(function (n, p) { return n + p.pesos.length; }, 0) + " tamanhos · atualizado em " + dt[2] + "/" + dt[1] + "/" + dt[0];
+      document.getElementById("rodape").textContent = DADOS.length + " produtos (rações e areias) · " + DADOS.reduce(function (n, p) { return n + p.pesos.length; }, 0) + " tamanhos · atualizado em " + dt[2] + "/" + dt[1] + "/" + dt[0];
       lerUrl();
       desenharChips(); filtrar(); abrirDoHash();
     }).catch(function () {
@@ -222,13 +243,13 @@ button { cursor: pointer; }
   function lerUrl() {
     var u = new URLSearchParams(location.search);
     estado.q = u.get("q") || "";
-    ["especie", "grupo", "idade", "porte", "marca"].forEach(function (k) { estado[k] = u.getAll(k); });
+    ["tipo", "grupo", "idade", "porte", "marca"].forEach(function (k) { estado[k] = u.getAll(k); });
     document.getElementById("q").value = estado.q;
   }
   function gravarUrl() {
     var u = new URLSearchParams();
     if (estado.q) u.set("q", estado.q);
-    ["especie", "grupo", "idade", "porte", "marca"].forEach(function (k) { estado[k].forEach(function (v) { u.append(k, v); }); });
+    ["tipo", "grupo", "idade", "porte", "marca"].forEach(function (k) { estado[k].forEach(function (v) { u.append(k, v); }); });
     var s = u.toString();
     history.replaceState(null, "", (s ? "?" + s : location.pathname) + location.hash);
   }
@@ -237,38 +258,61 @@ button { cursor: pointer; }
     var termos = norm(estado.q).split(/\s+/).filter(Boolean);
     for (var i = 0; i < termos.length; i++) {
       var t = termos[i], s = t.length > 3 ? t.replace(/s$/, "") : t;
-      if (p._busca.indexOf(t) < 0 && p._busca.indexOf(s) < 0) return false;
+      var sin = SIN[t] || SIN[s];
+      var alt = sin ? sin : [t, s];
+      var m = t.match(/^(\d+(?:[.,]\d+)?)(kg|k|quilos?)?$/);
+      if (m) { var n = m[1].replace(".", ","); alt = [" " + n + " kg", " " + n + "kg"]; }
+      if (!alt.some(function (a) { return p._busca.indexOf(a) >= 0; })) return false;
     }
-    var ks = ["especie", "grupo", "idade", "porte", "marca"];
+    var ks = ["tipo", "grupo", "idade", "porte", "marca"];
     for (var j = 0; j < ks.length; j++) {
       var k = ks[j]; if (k === ignorar || !estado[k].length) continue;
       var v = p[k]; v = Array.isArray(v) ? v : [v];
-      if (k === "porte" && p.especie === "Gato") return false;
+      if (k === "porte" && p.tipo !== "Cães") return false;
       if (!estado[k].some(function (x) { return v.indexOf(x) >= 0; })) return false;
     }
     return true;
   }
 
+  function conta(k, v) {
+    return DADOS.filter(function (p) { var x = p[k]; x = Array.isArray(x) ? x : [x]; return x.indexOf(v) >= 0 && passa(p, k); }).length;
+  }
+  function alterna(k, v) { var i = estado[k].indexOf(v); if (i >= 0) estado[k].splice(i, 1); else estado[k].push(v); atualizar(); }
   function desenharChips() {
+    var tb = document.querySelector(".tipos"); tb.innerHTML = "";
+    ORDEM.tipo.forEach(function (v) {
+      var b = el("button", "tipo"); b.type = "button"; b.setAttribute("aria-pressed", estado.tipo.indexOf(v) >= 0 ? "true" : "false");
+      b.appendChild(el("span", "ic", TIPO[v][0])); b.appendChild(el("span", "", TIPO[v][1])); b.appendChild(el("span", "n", conta("tipo", v) + " itens"));
+      b.addEventListener("click", function () { estado.tipo = estado.tipo[0] === v ? [] : [v]; if (v !== "Cães") estado.porte = []; if (v === "Areia") estado.idade = []; atualizar(); });
+      tb.appendChild(b);
+    });
+    document.querySelectorAll(".sel select").forEach(function (s) {
+      var k = s.dataset.f; s.innerHTML = "";
+      var o = el("option", "", "Todas"); o.value = ""; s.appendChild(o);
+      ORDEM[k].forEach(function (v) {
+        var n = conta(k, v); if (!n && estado[k].indexOf(v) < 0) return;
+        var op = el("option", "", (ROTULO[v] || v) + " (" + n + ")"); op.value = v; s.appendChild(op);
+      });
+      s.value = estado[k][0] || ""; s.classList.toggle("ativo", !!estado[k].length);
+    });
     document.querySelectorAll(".chips").forEach(function (box) {
       var k = box.dataset.f; box.innerHTML = "";
       ORDEM[k].forEach(function (v) {
-        var n = DADOS.filter(function (p) { var x = p[k]; x = Array.isArray(x) ? x : [x]; return x.indexOf(v) >= 0 && passa(p, k); }).length;
-        var b = el("button", "chip cat-" + v.replace(/\s+/g, "-"));
-        b.type = "button"; b.setAttribute("aria-pressed", estado[k].indexOf(v) >= 0 ? "true" : "false");
-        b.appendChild(document.createTextNode(ROTULO[v] || v));
-        b.appendChild(el("span", "n", String(n)));
-        b.addEventListener("click", function () {
-          var i = estado[k].indexOf(v); if (i >= 0) estado[k].splice(i, 1); else estado[k].push(v);
-          atualizar();
-        });
+        var n = conta(k, v);
+        var b = el("button", "chip"); b.type = "button"; b.setAttribute("aria-pressed", estado[k].indexOf(v) >= 0 ? "true" : "false");
+        b.appendChild(document.createTextNode(ROTULO[v] || v)); b.appendChild(el("span", "n", String(n)));
+        b.addEventListener("click", function () { alterna(k, v); });
         box.appendChild(b);
       });
     });
-    var nf = ["especie", "grupo", "idade", "porte", "marca"].reduce(function (n, k) { return n + estado[k].length; }, 0);
-    var b = document.getElementById("nFiltros"); b.hidden = !nf; b.textContent = nf;
+    document.getElementById("grupoPorte").hidden = estado.tipo.length > 0 && estado.tipo[0] !== "Cães";
+    document.querySelector('[data-f="idade"]').parentNode.hidden = estado.tipo[0] === "Areia";
+    var nf = ["tipo", "grupo", "idade", "porte", "marca"].reduce(function (n, k) { return n + estado[k].length; }, 0);
     document.getElementById("limparTudo").hidden = !(nf || estado.q);
   }
+  document.querySelectorAll(".sel select").forEach(function (s) {
+    s.addEventListener("change", function () { estado[s.dataset.f] = s.value ? [s.value] : []; atualizar(); });
+  });
 
   function atualizar() { gravarUrl(); desenharChips(); filtrar(); }
 
@@ -293,7 +337,7 @@ button { cursor: pointer; }
     lista.appendChild(frag);
     if (!r.length) lista.innerHTML = '<div class="vazio"><strong>Nada encontrado</strong>Tente outra palavra ou tire algum filtro.</div>';
     var itens = r.reduce(function (n, p) { return n + p.pesos.length; }, 0);
-    document.getElementById("contagem").textContent = r.length + (r.length === 1 ? " ração" : " rações") + " · " + itens + " tamanhos";
+    document.getElementById("contagem").textContent = r.length + (r.length === 1 ? " produto" : " produtos") + " · " + itens + (itens === 1 ? " tamanho" : " tamanhos");
   }
 
   /* ---------- detalhe ---------- */
@@ -392,10 +436,8 @@ button { cursor: pointer; }
   q.addEventListener("keydown", function (e) { if (e.key === "Enter") q.blur(); });
   lq.addEventListener("click", function () { q.value = ""; lq.hidden = true; estado.q = ""; atualizar(); q.focus(); });
   document.getElementById("limparTudo").addEventListener("click", function () {
-    estado = { q: "", especie: [], grupo: [], idade: [], porte: [], marca: [] }; q.value = ""; lq.hidden = true; atualizar();
+    estado = { q: "", tipo: [], grupo: [], idade: [], porte: [], marca: [] }; q.value = ""; lq.hidden = true; atualizar();
   });
-  var bf = document.getElementById("btnFiltros"), fs = document.getElementById("filtros");
-  bf.addEventListener("click", function () { var a = fs.classList.toggle("aberto"); bf.setAttribute("aria-expanded", a ? "true" : "false"); });
   var tb = document.getElementById("topoBtn");
   window.addEventListener("scroll", function () { tb.hidden = window.scrollY < 700; }, { passive: true });
   tb.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
