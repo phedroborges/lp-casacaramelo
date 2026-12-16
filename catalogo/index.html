@@ -91,6 +91,7 @@ button { cursor: pointer; }
 .card .quem { font-size: .8rem; color: #6b3d8f; line-height: 1.25; }
 .card .pesos { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: 6px; }
 .card .pesos span { font-size: .74rem; font-weight: 700; background: var(--roxo-claro); color: var(--roxo-escuro); padding: 2px 7px; border-radius: 999px; }
+.card .pesos span.on { background: var(--amarelo); color: var(--roxo-escuro); }
 .selo { align-self: flex-start; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 3px 8px; border-radius: 999px; background: var(--creme); color: var(--roxo-escuro); }
 .selo.Super-Premium { background: var(--roxo-escuro); color: var(--creme); }
 .selo.Premium-Especial, .selo.Premium-Plus { background: var(--roxo); color: #fff; }
@@ -183,6 +184,7 @@ button { cursor: pointer; }
   </div>
   <div class="grupo"><h2>Idade</h2><div class="chips" data-f="idade"></div></div>
   <div class="grupo" id="grupoPorte"><h2>Porte do cão</h2><div class="chips" data-f="porte"></div></div>
+  <div class="grupo"><h2>Peso do saco</h2><div class="chips" data-f="peso"></div></div>
 </section>
 
 <div class="linha-res"><span id="contagem" aria-live="polite"></span><button id="limparTudo" type="button" hidden>Limpar filtros</button></div>
@@ -209,13 +211,18 @@ button { cursor: pointer; }
   });
 
   var DADOS = [], iniciado = false;
-  var estado = { q: "", tipo: [], grupo: [], idade: [], porte: [], marca: [] };
+  var estado = { q: "", tipo: [], grupo: [], idade: [], porte: [], peso: [], marca: [] };
   var ORDEM = {
     tipo: ["Cães", "Gatos", "Areia"],
     grupo: ["Super Premium", "Premium Especial", "Premium", "Medicamentosa", "Areia"],
     idade: ["Filhote", "Adulto", "Castrado", "Idoso"],
-    porte: ["Pequeno", "Médio", "Grande"]
+    porte: ["Pequeno", "Médio", "Grande"],
+    peso: []
   };
+  /* o filtro de peso junta 10 kg e 10,1 kg num botão só ("10 kg"), igual a loja fala */
+  function pesoFiltro(peso) { return peso === "10,1 kg" ? "10 kg" : peso; }
+  function pesoNum(v) { return parseFloat(v.replace(",", ".")); }
+  function pesosVisiveis(p) { return estado.peso.length ? p.pesos.filter(function (x) { return estado.peso.indexOf(pesoFiltro(x.peso)) >= 0; }) : p.pesos; }
   var ROTULO = { "Premium Especial": "Premium Especial / Plus", "Medicamentosa": "Medicamentosa (vet)", "Areia": "Areia / Granulado" };
   var TIPO = { "Cães": ["🐶", "Ração para cães"], "Gatos": ["🐱", "Ração para gatos"], "Areia": ["🧺", "Areia para gatos"] };
   /* abreviações usadas na loja e na planilha */
@@ -234,7 +241,7 @@ button { cursor: pointer; }
     ["urinaria", "urinary urinario"], ["urinary", "urinaria urinario"], ["hipoalergenica", "hipoalergenico alergia"], ["obesidade", "light obeso controle peso emagrecer"],
     ["controle de peso", "light obesidade obeso"], ["light", "controle peso obesidade"], ["gastrointestinal", "gastro intestino"], ["renal", "rim rins"], ["hepatic", "hepatico figado"],
     ["origens", "adimax"], ["magnus", "adimax"], ["gatan", "adimax"], ["vittamax", "vitamax vita matsuda"], ["m line", "mline matsuda"],
-    ["bionatural", "special dog bio natural"], ["ultralife", "ultralif special"], ["special dog", "special"], ["quatree", "quatre"], ["supreme", "supr"],
+    ["bionatural", "bio natural"], ["ultralife", "ultralif special"], ["special dog", "special especial specialdog especialdog"], ["quatree", "quatre"], ["supreme", "supr"],
     ["dermasense", "derma"], ["sensitive", "sensiteve sensivel"], ["royal canin", "royal"], ["premier", "premie"], ["supra atacama", "atacama supra"],
     ["finotrato", "fino trato"], ["bio litter", "biolitter areia finotrato"], ["viva verde", "vivaverde viva"], ["katbom", "ketbom katbon kat bom"], ["pipicat", "pipi cat"],
     ["multi cat", "mult multicat multcat"], ["cha branco", "chabranco"], ["capim limao", "capimlimao"], ["classic", "classico pro"], ["class", "classic"],
@@ -243,8 +250,17 @@ button { cursor: pointer; }
     ["premium especial", "especial"], ["super premium", "super"]
   ];
   var IGNORAR = { e: 1, de: 1, da: 1, do: 1, das: 1, dos: 1, para: 1, pra: 1, com: 1, a: 1, o: 1, as: 1, os: 1, kg: 1, linha: 1, racao: 1, racoes: 1, sabor: 1, todas: 1, raca: 1, racas: 1 };
+  /* cada produto tem 4 campos de busca, do mais forte para o mais fraco:
+     nome (3) > marca (2) > detalhes: quem, porte, sabor, peso (1) > categoria (0, só vale se nada melhor bater) */
+  function campo(texto, peso) {
+    var base = norm(texto);
+    APELIDOS.forEach(function (a) { if (base.indexOf(a[0]) >= 0) base += " " + a[1]; });
+    var c = { peso: peso, palavras: Array.from(new Set(base.split(" "))), junto: "", inicios: {} };
+    base.split(" ").forEach(function (x) { c.inicios[c.junto.length] = true; c.junto += x; });
+    return c;
+  }
   function indexar(p) {
-    var t = [p.tipo, p.nome, p.marca, p.sabor, p.quem, p.racas, p.categoria, p.grupo, p.especie].join(" ");
+    var t = [p.tipo, p.sabor, p.quem, p.racas, p.especie, p.grupo === "Medicamentosa" || p.grupo === "Areia" ? p.grupo : ""].join(" ");
     if (p.grupo !== "Areia") t += " racao";
     t += p.especie === "Cão" ? " cao caes cachorro cachorros dog" : " gato gatos cat felino";
     if (p.grupo === "Areia") t += " areia areias granulado sanitario";
@@ -262,11 +278,7 @@ button { cursor: pointer; }
     if (/shih tzu|lhasa/.test(r)) t += " rp pequeno pequena";
     if (/pit bull|rottweiler/.test(r)) t += " rmg rg grande";
     p.pesos.forEach(function (x) { var n = norm(x.peso).replace(/kg$/, ""), inteiro = n.split(",")[0]; t += " " + n + "kg " + inteiro + "kg " + n + " " + inteiro; });
-    var base = norm(t);
-    APELIDOS.forEach(function (a) { if ((" " + base + " ").indexOf(" " + a[0] + " ") >= 0 || base.indexOf(a[0]) >= 0) base += " " + a[1]; });
-    p._palavras = Array.from(new Set(base.split(" ")));
-    p._junto = ""; p._inicios = {};
-    base.split(" ").forEach(function (x) { p._inicios[p._junto.length] = true; p._junto += x; });
+    p._campos = [campo(p.nome, 3), campo(p.marca, 2), campo(t, 1), campo(p.categoria + " " + p.grupo, 0)];
   }
   /* diferença entre duas palavras (letra trocada, faltando, sobrando ou invertida) */
   function distancia(a, b) {
@@ -280,15 +292,15 @@ button { cursor: pointer; }
     }
     return d[a.length][b.length];
   }
-  function termoBate(p, t) {
-    var w = p._palavras, peso = /^\d+(,\d+)?kg$/.test(t), num = /^\d+(,\d+)?$/.test(t);
-    for (var i = 0; i < w.length; i++) {
+  function bateCampo(c, t) {
+    var w = c.palavras, peso = /^\d+(,\d+)?kg$/.test(t), num = /^\d+(,\d+)?$/.test(t), i;
+    for (i = 0; i < w.length; i++) {
       if (peso || num) { if (w[i] === t) return true; continue; }
       if (t.length <= 2 ? w[i] === t : w[i].indexOf(t) === 0) return true;
     }
     if (peso || num) return false;
     /* palavras grudadas ("vivaverde", "biolitter"): precisa começar no início de uma palavra */
-    if (t.length >= 4) for (var k = p._junto.indexOf(t); k >= 0; k = p._junto.indexOf(t, k + 1)) if (p._inicios[k]) return true;
+    if (t.length >= 4) for (var k = c.junto.indexOf(t); k >= 0; k = c.junto.indexOf(t, k + 1)) if (c.inicios[k]) return true;
     /* erro de digitação: 1 letra de diferença, comparando com o começo da palavra */
     if (t.length >= 5) for (i = 0; i < w.length; i++) {
       if (w[i].length < 4 || w[i][0] !== t[0] || /^\d/.test(w[i])) continue;
@@ -296,13 +308,41 @@ button { cursor: pointer; }
     }
     return false;
   }
-  function termosDa(q) { return norm(q).split(" ").filter(function (t) { return t && !IGNORAR[t]; }); }
-  function falhas(p, termos) {
-    var junto = termos.join("");
-    if (junto.length >= 5) for (var k = p._junto.indexOf(junto); k >= 0; k = p._junto.indexOf(junto, k + 1)) if (p._inicios[k]) return 0;
-    return termos.filter(function (t) { return !termoBate(p, t); }).length;
+  /* devolve o peso do campo mais forte onde a palavra aparece, ou -1 se não aparece */
+  function termoBate(p, t) {
+    for (var i = 0; i < p._campos.length; i++) if (bateCampo(p._campos[i], t)) return p._campos[i].peso;
+    return -1;
   }
-  function bateBusca(p, termos) { return !termos.length || falhas(p, termos) === 0; }
+  function juntoBate(c, j) { for (var k = c.junto.indexOf(j); k >= 0; k = c.junto.indexOf(j, k + 1)) if (c.inicios[k]) return true; return false; }
+  function termosDa(q) { return norm(q).split(" ").filter(function (t) { return t && !IGNORAR[t]; }); }
+  /* nota do produto para a busca: quantas palavras faltam, se alguma só bateu na categoria, e a pontuação para ordenar */
+  function nota(p, termos) {
+    var junto = termos.join(""), r = { falta: 0, fraco: false, pontos: 0 };
+    if (termos.length > 1 && junto.length >= 5) {
+      if (juntoBate(p._campos[0], junto)) { r.pontos = 10 + termos.length * 3; return r; }
+      if (juntoBate(p._campos[1], junto)) { r.pontos = 6 + termos.length * 2; return r; }
+    }
+    termos.forEach(function (t) {
+      var w = termoBate(p, t);
+      if (w < 0) r.falta++; else { r.pontos += w; if (w === 0) r.fraco = true; }
+    });
+    if (termos.length === 1 && juntoBate(p._campos[0], termos[0]) && p._campos[0].junto.indexOf(termos[0]) === 0) r.pontos += 1;
+    return r;
+  }
+  function falhas(p, termos) { return nota(p, termos).falta; }
+  var cacheBusca = { q: null };
+  /* se algum produto bate pelo nome/marca/detalhes, os que só bateram pela categoria saem da lista */
+  function bateBusca(p, termos) {
+    if (!termos.length) return true;
+    var q = termos.join(" ");
+    if (cacheBusca.q !== q) {
+      cacheBusca = { q: q, notas: new Map(), temForte: false };
+      DADOS.forEach(function (x) { var n = nota(x, termos); cacheBusca.notas.set(x, n); if (!n.falta && !n.fraco) cacheBusca.temForte = true; });
+    }
+    var n = cacheBusca.notas.get(p) || nota(p, termos);
+    return !n.falta && !(n.fraco && cacheBusca.temForte);
+  }
+  function pontos(p, termos) { var n = cacheBusca.q === termos.join(" ") && cacheBusca.notas.get(p); return (n || nota(p, termos)).pontos; }
   /* BUSCA-FIM */
 
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -311,12 +351,13 @@ button { cursor: pointer; }
     if (iniciado) return; iniciado = true;
     fetch("racoes.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
       DADOS = d.produtos.map(function (p) {
-        var pesos = p.pesos.map(function (x) { return x.peso; }).join(" ");
+        p.peso = Array.from(new Set(p.pesos.map(function (x) { return pesoFiltro(x.peso); })));
         p.tipo = p.grupo === "Areia" ? "Areia" : (p.especie === "Gato" ? "Gatos" : "Cães");
         indexar(p);
         return p;
       });
       DADOS.sort(function (a, b) { return a.marca.localeCompare(b.marca, "pt") || a.nome.localeCompare(b.nome, "pt") || a.especie.localeCompare(b.especie) || a.quem.localeCompare(b.quem, "pt") || a.racas.localeCompare(b.racas, "pt"); });
+      ORDEM.peso = Array.from(new Set([].concat.apply([], DADOS.map(function (p) { return p.peso; })))).sort(function (a, b) { return pesoNum(a) - pesoNum(b); });
       ORDEM.marca = Array.from(new Set(DADOS.map(function (p) { return p.marca; }))).sort(function (a, b) { return a.localeCompare(b, "pt"); });
       var dt = d.atualizado.split("-");
       document.getElementById("rodape").textContent = DADOS.length + " produtos (rações e areias) · " + DADOS.reduce(function (n, p) { return n + p.pesos.length; }, 0) + " tamanhos · atualizado em " + dt[2] + "/" + dt[1] + "/" + dt[0];
@@ -330,20 +371,20 @@ button { cursor: pointer; }
   function lerUrl() {
     var u = new URLSearchParams(location.search);
     estado.q = u.get("q") || "";
-    ["tipo", "grupo", "idade", "porte", "marca"].forEach(function (k) { estado[k] = u.getAll(k); });
+    ["tipo", "grupo", "idade", "porte", "peso", "marca"].forEach(function (k) { estado[k] = u.getAll(k); });
     document.getElementById("q").value = estado.q;
   }
   function gravarUrl() {
     var u = new URLSearchParams();
     if (estado.q) u.set("q", estado.q);
-    ["tipo", "grupo", "idade", "porte", "marca"].forEach(function (k) { estado[k].forEach(function (v) { u.append(k, v); }); });
+    ["tipo", "grupo", "idade", "porte", "peso", "marca"].forEach(function (k) { estado[k].forEach(function (v) { u.append(k, v); }); });
     var s = u.toString();
     history.replaceState(null, "", (s ? "?" + s : location.pathname) + location.hash);
   }
 
   function passa(p, ignorar) {
     if (!bateBusca(p, termosDa(estado.q))) return false;
-    var ks = ["tipo", "grupo", "idade", "porte", "marca"];
+    var ks = ["tipo", "grupo", "idade", "porte", "peso", "marca"];
     for (var j = 0; j < ks.length; j++) {
       var k = ks[j]; if (k === ignorar || !estado[k].length) continue;
       var v = p[k]; v = Array.isArray(v) ? v : [v];
@@ -378,6 +419,7 @@ button { cursor: pointer; }
       var k = box.dataset.f; box.innerHTML = "";
       ORDEM[k].forEach(function (v) {
         var n = conta(k, v);
+        if (k === "peso" && !n && estado[k].indexOf(v) < 0) return;
         var b = el("button", "chip"); b.type = "button"; b.setAttribute("aria-pressed", estado[k].indexOf(v) >= 0 ? "true" : "false");
         b.appendChild(document.createTextNode(ROTULO[v] || v)); b.appendChild(el("span", "n", String(n)));
         b.addEventListener("click", function () { alterna(k, v); });
@@ -386,7 +428,7 @@ button { cursor: pointer; }
     });
     document.getElementById("grupoPorte").hidden = estado.tipo.length > 0 && estado.tipo[0] !== "Cães";
     document.querySelector('[data-f="idade"]').parentNode.hidden = estado.tipo[0] === "Areia";
-    var nf = ["tipo", "grupo", "idade", "porte", "marca"].reduce(function (n, k) { return n + estado[k].length; }, 0);
+    var nf = ["tipo", "grupo", "idade", "porte", "peso", "marca"].reduce(function (n, k) { return n + estado[k].length; }, 0);
     document.getElementById("limparTudo").hidden = !(nf || estado.q);
   }
   document.querySelectorAll(".sel select").forEach(function (s) {
@@ -398,12 +440,13 @@ button { cursor: pointer; }
   function card(p) {
     var b = el("button", "card"); b.type = "button";
     var f = el("div", "foto"); var img = el("img"); img.loading = "lazy"; img.decoding = "async"; img.width = 360; img.height = 360;
-    img.src = p.pesos[0].capa; img.alt = p.nome + " " + p.quem; f.appendChild(img); b.appendChild(f);
+    var vis = pesosVisiveis(p);
+    img.src = (vis[0] || p.pesos[0]).capa; img.alt = p.nome + " " + p.quem; f.appendChild(img); b.appendChild(f);
     var i = el("div", "info");
     i.appendChild(el("span", "selo " + p.categoria.replace(/\s+/g, "-"), p.categoria));
     i.appendChild(el("span", "nome", p.nome));
     i.appendChild(el("span", "quem", p.quem + " · " + p.racas + (p.sabor && !/sem sabor/i.test(p.sabor) ? " · " + p.sabor : "")));
-    var ps = el("div", "pesos"); p.pesos.forEach(function (x) { ps.appendChild(el("span", "", x.peso)); }); i.appendChild(ps);
+    var ps = el("div", "pesos"); p.pesos.forEach(function (x) { ps.appendChild(el("span", estado.peso.length && vis.indexOf(x) >= 0 ? "on" : "", x.peso)); }); i.appendChild(ps);
     b.appendChild(i);
     b.addEventListener("click", function () { abrir(p); });
     return b;
@@ -420,10 +463,11 @@ button { cursor: pointer; }
       var f = base.map(function (p) { return falhas(p, termos); }), min = Math.min.apply(null, f.concat([99]));
       if (min <= Math.max(1, Math.floor(termos.length / 3))) { r = base.filter(function (p, i) { return f[i] === min; }); parecidos = true; }
     }
+    if (termos.length) r = r.map(function (p, i) { return [p, pontos(p, termos), i]; }).sort(function (a, b) { return b[1] - a[1] || a[2] - b[2]; }).map(function (x) { return x[0]; });
     var frag = document.createDocumentFragment(); r.forEach(function (p) { frag.appendChild(card(p)); });
     lista.appendChild(frag);
     if (!r.length) lista.innerHTML = '<div class="vazio"><strong>Nada encontrado</strong>Tente outra palavra ou tire algum filtro.</div>';
-    var itens = r.reduce(function (n, p) { return n + p.pesos.length; }, 0);
+    var itens = r.reduce(function (n, p) { return n + pesosVisiveis(p).length; }, 0);
     document.getElementById("contagem").textContent = r.length + (r.length === 1 ? " produto" : " produtos") + " · " + itens + (itens === 1 ? " tamanho" : " tamanhos") + (parecidos ? " · não achei igual, estes são os mais parecidos" : "");
   }
 
@@ -501,7 +545,7 @@ button { cursor: pointer; }
     info.appendChild(el("div", "desc", p.descricao));
     corpo.appendChild(info);
     det.appendChild(corpo);
-    escolher(0);
+    var vis = pesosVisiveis(p); escolher(Math.max(0, p.pesos.indexOf(vis[0])));
     det.hidden = false; det.scrollTop = 0;
     document.body.style.overflow = "hidden";
     if (!semHistorico && location.hash !== "#" + p.id) history.pushState(null, "", "#" + p.id);
@@ -581,7 +625,7 @@ button { cursor: pointer; }
   q.addEventListener("keydown", function (e) { if (e.key === "Enter") q.blur(); });
   lq.addEventListener("click", function () { q.value = ""; lq.hidden = true; estado.q = ""; atualizar(); q.focus(); });
   document.getElementById("limparTudo").addEventListener("click", function () {
-    estado = { q: "", tipo: [], grupo: [], idade: [], porte: [], marca: [] }; q.value = ""; lq.hidden = true; atualizar();
+    estado = { q: "", tipo: [], grupo: [], idade: [], porte: [], peso: [], marca: [] }; q.value = ""; lq.hidden = true; atualizar();
   });
   var tb = document.getElementById("topoBtn");
   window.addEventListener("scroll", function () { tb.hidden = window.scrollY < 700; }, { passive: true });
