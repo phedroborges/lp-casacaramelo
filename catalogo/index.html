@@ -8,6 +8,12 @@
 <title>Catálogo de rações · Casa Caramelo</title>
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Catálogo CC">
+<meta name="application-name" content="Catálogo CC">
 <link rel="preload" href="assets/JustSans-Regular.woff" as="font" type="font/woff" crossorigin>
 <style>
 @font-face { font-family: "Ketchup Manis"; src: url("assets/KetchupManis.woff") format("woff"); font-display: swap; }
@@ -46,6 +52,12 @@ button { cursor: pointer; }
 .marca { display: flex; align-items: baseline; gap: 8px; text-decoration: none; color: inherit; flex: none; }
 .marca img { height: 22px; width: auto; }
 .marca span { font-family: var(--display); font-size: 1.15rem; color: var(--creme); }
+.instalar { margin-left: auto; flex: none; border: 0; background: var(--amarelo); color: var(--roxo-escuro); border-radius: 999px; padding: 7px 12px; font-family: inherit; font-weight: 800; font-size: .82rem; cursor: pointer; }
+.dica-ios { position: fixed; left: 12px; right: 12px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 30; background: #fff; color: var(--roxo-escuro); border-radius: 18px; padding: 16px 16px 14px; box-shadow: 0 10px 30px rgba(61,0,102,.35); border: 3px solid var(--roxo); max-width: 480px; margin: 0 auto; }
+.dica-ios b { color: var(--roxo); }
+.dica-ios ol { margin: 8px 0 10px; padding-left: 20px; line-height: 1.5; }
+.dica-ios button { width: 100%; border: 0; background: var(--roxo); color: #fff; border-radius: 999px; min-height: 44px; font-family: inherit; font-weight: 800; font-size: .95rem; }
+@media (display-mode: standalone) { .instalar { display: none !important; } }
 .busca { position: relative; flex: 1; max-width: 1180px; margin: 10px auto 0; }
 .busca input { width: 100%; padding: 13px 44px 13px 44px; border: 0; border-radius: 999px; background: #fff; color: var(--roxo-escuro); font-size: 1rem; }
 .busca svg { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; fill: var(--roxo); }
@@ -168,6 +180,7 @@ button { cursor: pointer; }
 <header class="topo">
   <div class="topo-linha">
     <a class="marca" href="./" aria-label="Início do catálogo"><img src="assets/logo-casa-caramelo.svg" alt="Casa Caramelo" width="156" height="22"><span>Rações</span></a>
+    <button class="instalar" id="instalar" type="button" hidden>📲 Instalar app</button>
   </div>
   <label class="busca">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg>
@@ -195,6 +208,11 @@ button { cursor: pointer; }
 <div class="det" id="det" role="dialog" aria-modal="true" aria-labelledby="detNome" hidden></div>
 <div class="zoom" id="zoom" hidden><button type="button" id="zoomFechar">Fechar ✕</button><img id="zoomImg" alt=""></div>
 <div class="toast" id="toast" hidden></div>
+<div class="dica-ios" id="dicaIos" role="dialog" aria-label="Como instalar no iPhone" hidden>
+  <b>Instalar o catálogo no iPhone</b>
+  <ol><li>Toque no botão <b>Compartilhar</b> (quadrado com seta ⬆️) do Safari</li><li>Escolha <b>Adicionar à Tela de Início</b></li><li>Toque em <b>Adicionar</b></li></ol>
+  <button type="button" id="dicaIosOk">Entendi</button>
+</div>
 
 <script>
 (function () {
@@ -630,6 +648,24 @@ button { cursor: pointer; }
   var tb = document.getElementById("topoBtn");
   window.addEventListener("scroll", function () { tb.hidden = window.scrollY < 700; }, { passive: true });
   tb.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+})();
+/* ---------- webapp: instalar na tela do celular e abrir sem internet ---------- */
+(function () {
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
+  var instalado = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  var btn = document.getElementById("instalar"), dica = document.getElementById("dicaIos"), pedido = null;
+  if (instalado) return;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); pedido = e; btn.hidden = false; });
+  window.addEventListener("appinstalled", function () { btn.hidden = true; pedido = null; });
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (ios) btn.hidden = false;
+  btn.addEventListener("click", function () {
+    if (pedido) { pedido.prompt(); pedido.userChoice.finally(function () { pedido = null; btn.hidden = true; }); return; }
+    if (ios) dica.hidden = false;
+  });
+  document.getElementById("dicaIosOk").addEventListener("click", function () { dica.hidden = true; });
 })();
 </script>
 </body>
