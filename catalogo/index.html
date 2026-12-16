@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#9100E5">
+<title>Catálogo de rações · Casa Caramelo</title>
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/JustSans-Regular.woff" as="font" type="font/woff" crossorigin>
+<style>
+@font-face { font-family: "Ketchup Manis"; src: url("assets/KetchupManis.woff") format("woff"); font-display: swap; }
+@font-face { font-family: "Just Sans"; src: url("assets/JustSans-Regular.woff") format("woff"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Just Sans"; src: url("assets/JustSans-Bold.woff") format("woff"); font-weight: 700; font-display: swap; }
+:root {
+  --roxo: #9100E5; --roxo-escuro: #3D0066; --roxo-claro: #F3E6FD;
+  --rosa: #D91F8B; --amarelo: #FECB00; --creme: #FFE29F; --creme-claro: #FFF3D3; --branco: #fff;
+  --display: "Ketchup Manis", "Cooper Black", Georgia, serif;
+  --texto: "Just Sans", "Avenir Next", system-ui, sans-serif;
+  --raio: 18px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--texto); font-size: 16px; line-height: 1.45; color: var(--roxo-escuro); background: var(--creme-claro); -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* ---------- senha ---------- */
+.gate { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; background: var(--roxo); background-image: radial-gradient(circle at 50% 30%, #a62cf0 0 20%, transparent 21%), repeating-radial-gradient(circle at 50% 30%, transparent 0 34px, rgba(255,255,255,.07) 35px 70px); }
+.gate form { width: min(380px, 100%); background: var(--creme-claro); border-radius: 28px; padding: 28px 24px 24px; box-shadow: 0 8px 0 var(--roxo-escuro); text-align: center; }
+.gate img { width: 240px; margin: -78px auto 34px; }
+.gate form { margin-top: 60px; }
+.gate h1 { font-family: var(--display); font-weight: 400; font-size: 1.9rem; line-height: 1.05; margin: 6px 0 4px; color: var(--roxo); }
+.gate p { margin: 0 0 18px; }
+.gate input { width: 100%; padding: 14px 16px; border-radius: 999px; border: 2px solid var(--roxo-escuro); background: #fff; font-size: 1.05rem; text-align: center; }
+.gate button { margin-top: 12px; width: 100%; padding: 14px; border: 0; border-radius: 999px; background: var(--roxo); color: #fff; font-weight: 700; font-size: 1.05rem; box-shadow: 0 4px 0 var(--roxo-escuro); }
+.gate .erro { color: #c0004d; font-weight: 700; margin-top: 10px; min-height: 1.4em; }
+
+/* ---------- topo ---------- */
+.topo { position: sticky; top: 0; z-index: 10; background: var(--roxo); color: #fff; padding: 10px 14px 12px; padding-top: max(10px, env(safe-area-inset-top)); box-shadow: 0 3px 0 var(--roxo-escuro); }
+.topo-linha { display: flex; align-items: center; gap: 10px; max-width: 1180px; margin: 0 auto; }
+.marca { display: flex; align-items: baseline; gap: 8px; text-decoration: none; color: inherit; flex: none; }
+.marca img { height: 22px; width: auto; }
+.marca span { font-family: var(--display); font-size: 1.15rem; color: var(--creme); }
+.busca { position: relative; flex: 1; max-width: 1180px; margin: 10px auto 0; }
+.busca input { width: 100%; padding: 13px 44px 13px 44px; border: 0; border-radius: 999px; background: #fff; color: var(--roxo-escuro); font-size: 1rem; }
+.busca svg { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; fill: var(--roxo); }
+.busca .limpar { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--roxo-claro); color: var(--roxo-escuro); font-size: 1.1rem; font-weight: 700; }
+.btn-filtros { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 2px solid var(--creme); border-radius: 999px; background: transparent; color: var(--creme); font-weight: 700; font-size: .92rem; }
+.btn-filtros b { background: var(--amarelo); color: var(--roxo-escuro); border-radius: 999px; min-width: 22px; padding: 0 6px; font-size: .8rem; }
+
+/* ---------- filtros ---------- */
+.filtros { max-width: 1180px; margin: 0 auto; padding: 12px 14px 0; }
+.grupo { margin-bottom: 10px; }
+.grupo h2 { font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 6px; color: #6b3d8f; }
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; margin: 0 -14px; padding-inline: 14px; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; padding: 8px 14px; border-radius: 999px; border: 2px solid var(--roxo); background: #fff; color: var(--roxo); font-weight: 700; font-size: .9rem; white-space: nowrap; }
+.chip[aria-pressed="true"] { background: var(--roxo); color: #fff; box-shadow: 0 3px 0 var(--roxo-escuro); }
+.chip .n { opacity: .65; font-weight: 400; margin-left: 4px; }
+.chip.cat-Medicamentosa[aria-pressed="true"] { background: #0f7f78; border-color: #0f7f78; box-shadow: 0 3px 0 #064a46; }
+.filtros-extra { display: none; }
+.filtros.aberto .filtros-extra { display: block; }
+.linha-res { max-width: 1180px; margin: 4px auto 0; padding: 6px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .92rem; }
+.linha-res button { border: 0; background: none; color: var(--rosa); font-weight: 700; text-decoration: underline; padding: 6px 0; }
+
+/* ---------- lista ---------- */
+.lista { max-width: 1180px; margin: 0 auto; padding: 4px 14px 90px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 640px) { .lista { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 920px) { .lista { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } .filtros-extra { display: block; } .btn-filtros { display: none; } }
+@media (min-width: 1180px) { .lista { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.card { display: flex; flex-direction: column; text-align: left; border: 0; padding: 0; background: #fff; border-radius: var(--raio); overflow: hidden; box-shadow: 0 3px 0 rgba(61,0,102,.18); transition: transform .15s ease; }
+.card:active { transform: scale(.98); }
+.card .foto { aspect-ratio: 1; background: var(--roxo); }
+.card .foto img { width: 100%; height: 100%; object-fit: cover; }
+.card .info { padding: 10px 11px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.card .nome { font-weight: 700; font-size: .95rem; line-height: 1.2; }
+.card .quem { font-size: .8rem; color: #6b3d8f; line-height: 1.25; }
+.card .pesos { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: 6px; }
+.card .pesos span { font-size: .74rem; font-weight: 700; background: var(--roxo-claro); color: var(--roxo-escuro); padding: 2px 7px; border-radius: 999px; }
+.selo { align-self: flex-start; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 3px 8px; border-radius: 999px; background: var(--creme); color: var(--roxo-escuro); }
+.selo.Super-Premium { background: var(--roxo-escuro); color: var(--creme); }
+.selo.Premium-Especial, .selo.Premium-Plus { background: var(--roxo); color: #fff; }
+.selo.Premium { background: var(--amarelo); color: var(--roxo-escuro); }
+.selo.Medicamentosa { background: #0f7f78; color: #fff; }
+.selo.Areia { background: #e7e1d3; color: #4b3a20; }
+.vazio { grid-column: 1 / -1; text-align: center; padding: 40px 10px; }
+.vazio strong { font-family: var(--display); font-weight: 400; font-size: 1.6rem; color: var(--roxo); display: block; }
+
+/* ---------- detalhe ---------- */
+.det { position: fixed; inset: 0; z-index: 30; background: var(--creme-claro); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.det-topo { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 10px 12px; padding-top: max(10px, env(safe-area-inset-top)); background: var(--roxo); color: #fff; }
+.det-topo button { border: 0; background: var(--creme); color: var(--roxo-escuro); border-radius: 999px; padding: 8px 14px; font-weight: 700; display: inline-flex; gap: 6px; align-items: center; }
+.det-topo span { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.det-corpo { max-width: 980px; margin: 0 auto; padding: 14px 14px 60px; display: grid; gap: 16px; }
+@media (min-width: 860px) { .det-corpo { grid-template-columns: 1fr 1fr; align-items: start; } .det-fotos { position: sticky; top: 72px; } }
+.det-fotos .principal { border-radius: var(--raio); overflow: hidden; background: var(--roxo); aspect-ratio: 1; }
+.det-fotos .principal img { width: 100%; height: 100%; object-fit: cover; }
+.miniaturas { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; }
+.miniaturas button { flex: none; width: 64px; height: 64px; padding: 0; border: 3px solid transparent; border-radius: 12px; overflow: hidden; background: var(--roxo); }
+.miniaturas button[aria-current="true"] { border-color: var(--amarelo); }
+.miniaturas img { width: 100%; height: 100%; object-fit: cover; }
+.det h1 { font-family: var(--display); font-weight: 400; font-size: clamp(1.8rem, 1.4rem + 2vw, 2.5rem); line-height: 1.02; margin: 6px 0 4px; color: var(--roxo); }
+.det .sub { font-weight: 700; margin: 0 0 10px; }
+.fichas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.ficha { background: #fff; border-radius: 14px; padding: 9px 12px; }
+.ficha small { display: block; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: #6b3d8f; }
+.ficha b { font-size: .95rem; }
+.det h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; margin: 18px 0 8px; color: #6b3d8f; }
+.tamanhos { display: flex; flex-wrap: wrap; gap: 8px; }
+.tamanhos button { border: 2px solid var(--roxo); background: #fff; color: var(--roxo); border-radius: 999px; padding: 8px 14px; font-weight: 700; }
+.tamanhos button[aria-pressed="true"] { background: var(--roxo); color: #fff; }
+.desc { background: #fff; border-radius: var(--raio); padding: 14px 16px; white-space: pre-line; font-size: .97rem; }
+.tabela-img { border-radius: var(--raio); overflow: hidden; background: var(--roxo); border: 0; padding: 0; width: 100%; }
+.zap { margin-top: 10px; background: #fff; border-radius: 14px; padding: 10px 12px; font-size: .85rem; display: flex; gap: 10px; align-items: center; }
+.zap code { flex: 1; font-family: inherit; font-weight: 700; word-break: break-word; }
+.zap button { flex: none; border: 0; background: var(--roxo); color: #fff; border-radius: 999px; padding: 8px 12px; font-weight: 700; font-size: .82rem; }
+.aviso-vet { background: #e2f5f3; border: 2px solid #0f7f78; color: #064a46; border-radius: 14px; padding: 10px 12px; font-weight: 700; font-size: .92rem; }
+
+.zoom { position: fixed; inset: 0; z-index: 40; background: rgba(20,0,35,.94); overflow: auto; display: grid; place-items: center; padding: 50px 8px 20px; }
+.zoom img { max-width: none; width: min(1080px, 200vw); }
+.zoom button { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px; border: 0; background: var(--creme); color: var(--roxo-escuro); border-radius: 999px; padding: 10px 16px; font-weight: 700; }
+
+.rodape { text-align: center; font-size: .8rem; color: #6b3d8f; padding: 0 14px 30px; }
+.topo-btn { position: fixed; right: 14px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 9; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--roxo); color: #fff; font-size: 1.4rem; box-shadow: 0 4px 0 var(--roxo-escuro); }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; background: var(--roxo-escuro); color: #fff; padding: 10px 18px; border-radius: 999px; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <form id="gateForm" autocomplete="off">
+    <img class="gate-logo" src="assets/logo-casa-caramelo.svg" alt="Casa Caramelo" width="240" height="34">
+    <h1>Catálogo de rações</h1>
+    <p>Uso interno da equipe</p>
+    <input id="senha" type="password" inputmode="text" placeholder="Senha" aria-label="Senha" autofocus>
+    <button type="submit">Entrar</button>
+    <div class="erro" id="gateErro" role="alert"></div>
+  </form>
+</div>
+
+<header class="topo">
+  <div class="topo-linha">
+    <a class="marca" href="./" aria-label="Início do catálogo"><img src="assets/logo-casa-caramelo.svg" alt="Casa Caramelo" width="156" height="22"><span>Rações</span></a>
+    <button class="btn-filtros" id="btnFiltros" aria-expanded="false" aria-controls="filtros">Filtros <b id="nFiltros" hidden>0</b></button>
+  </div>
+  <label class="busca">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg>
+    <input id="q" type="search" placeholder="Buscar: golden, filhote, castrado, 15kg…" aria-label="Buscar ração" autocomplete="off" enterkeyhint="search">
+    <button class="limpar" id="limparQ" type="button" aria-label="Limpar busca" hidden>×</button>
+  </label>
+</header>
+
+<section class="filtros" id="filtros" aria-label="Filtros">
+  <div class="grupo"><h2>Para quem</h2><div class="chips" data-f="especie"></div></div>
+  <div class="grupo"><h2>Categoria</h2><div class="chips" data-f="grupo"></div></div>
+  <div class="filtros-extra">
+    <div class="grupo"><h2>Idade</h2><div class="chips" data-f="idade"></div></div>
+    <div class="grupo"><h2>Porte do cão</h2><div class="chips" data-f="porte"></div></div>
+    <div class="grupo"><h2>Marca</h2><div class="chips" data-f="marca"></div></div>
+  </div>
+</section>
+
+<div class="linha-res"><span id="contagem" aria-live="polite"></span><button id="limparTudo" type="button" hidden>Limpar filtros</button></div>
+<main class="lista" id="lista"></main>
+<p class="rodape" id="rodape"></p>
+<button class="topo-btn" id="topoBtn" aria-label="Voltar ao topo" hidden>↑</button>
+
+<div class="det" id="det" role="dialog" aria-modal="true" aria-labelledby="detNome" hidden></div>
+<div class="zoom" id="zoom" hidden><button type="button" id="zoomFechar">Fechar ✕</button><img id="zoomImg" alt=""></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+  var SENHA = "loja123", CHAVE = "cc-catalogo-ok";
+  var gate = document.getElementById("gate");
+  function liberar() { gate.hidden = true; iniciar(); }
+  try { if (localStorage.getItem(CHAVE) === "1") { liberar(); } } catch (e) {}
+  document.getElementById("gateForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var v = document.getElementById("senha").value.trim().toLowerCase();
+    if (v === SENHA) { try { localStorage.setItem(CHAVE, "1"); } catch (e) {} liberar(); }
+    else { document.getElementById("gateErro").textContent = "Senha errada. Tente de novo."; }
+  });
+
+  var DADOS = [], iniciado = false;
+  var estado = { q: "", especie: [], grupo: [], idade: [], porte: [], marca: [] };
+  var ORDEM = {
+    especie: ["Cão", "Gato"],
+    grupo: ["Super Premium", "Premium Especial", "Premium", "Medicamentosa", "Areia"],
+    idade: ["Filhote", "Adulto", "Castrado", "Idoso"],
+    porte: ["Pequeno", "Médio", "Grande"]
+  };
+  var ROTULO = { "Cão": "🐶 Cães", "Gato": "🐱 Gatos", "Premium Especial": "Premium Especial / Plus", "Medicamentosa": "💊 Medicamentosa", "Areia": "Areia / Granulado" };
+
+  function norm(s) { return (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+  function iniciar() {
+    if (iniciado) return; iniciado = true;
+    fetch("racoes.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
+      DADOS = d.produtos.map(function (p) {
+        var pesos = p.pesos.map(function (x) { return x.peso; }).join(" ");
+        p._busca = norm([p.nome, p.marca, p.sabor, p.quem, p.racas, p.categoria, p.grupo, p.especie, p.especie === "Cão" ? "cachorro cao dog" : "gato cat", p.idade.join(" "), p.porte.join(" "), pesos, pesos.replace(/ kg/g, "kg"), p.pesos.map(function (x) { var n = x.peso.split(/[ ,]/)[0]; return n + "kg " + n + " kg"; }).join(" "), p.descricao.split("\n")[0]].join(" "));
+        return p;
+      });
+      ORDEM.marca = Array.from(new Set(DADOS.map(function (p) { return p.marca; }))).sort(function (a, b) { return a.localeCompare(b, "pt"); });
+      var dt = d.atualizado.split("-");
+      document.getElementById("rodape").textContent = DADOS.length + " rações e areias · " + DADOS.reduce(function (n, p) { return n + p.pesos.length; }, 0) + " tamanhos · atualizado em " + dt[2] + "/" + dt[1] + "/" + dt[0];
+      lerUrl();
+      desenharChips(); filtrar(); abrirDoHash();
+    }).catch(function () {
+      document.getElementById("lista").innerHTML = '<p class="vazio"><strong>Não carregou</strong>Confira a internet e recarregue a página.</p>';
+    });
+  }
+
+  function lerUrl() {
+    var u = new URLSearchParams(location.search);
+    estado.q = u.get("q") || "";
+    ["especie", "grupo", "idade", "porte", "marca"].forEach(function (k) { estado[k] = u.getAll(k); });
+    document.getElementById("q").value = estado.q;
+  }
+  function gravarUrl() {
+    var u = new URLSearchParams();
+    if (estado.q) u.set("q", estado.q);
+    ["especie", "grupo", "idade", "porte", "marca"].forEach(function (k) { estado[k].forEach(function (v) { u.append(k, v); }); });
+    var s = u.toString();
+    history.replaceState(null, "", (s ? "?" + s : location.pathname) + location.hash);
+  }
+
+  function passa(p, ignorar) {
+    var termos = norm(estado.q).split(/\s+/).filter(Boolean);
+    for (var i = 0; i < termos.length; i++) {
+      var t = termos[i], s = t.length > 3 ? t.replace(/s$/, "") : t;
+      if (p._busca.indexOf(t) < 0 && p._busca.indexOf(s) < 0) return false;
+    }
+    var ks = ["especie", "grupo", "idade", "porte", "marca"];
+    for (var j = 0; j < ks.length; j++) {
+      var k = ks[j]; if (k === ignorar || !estado[k].length) continue;
+      var v = p[k]; v = Array.isArray(v) ? v : [v];
+      if (k === "porte" && p.especie === "Gato") return false;
+      if (!estado[k].some(function (x) { return v.indexOf(x) >= 0; })) return false;
+    }
+    return true;
+  }
+
+  function desenharChips() {
+    document.querySelectorAll(".chips").forEach(function (box) {
+      var k = box.dataset.f; box.innerHTML = "";
+      ORDEM[k].forEach(function (v) {
+        var n = DADOS.filter(function (p) { var x = p[k]; x = Array.isArray(x) ? x : [x]; return x.indexOf(v) >= 0 && passa(p, k); }).length;
+        var b = el("button", "chip cat-" + v.replace(/\s+/g, "-"));
+        b.type = "button"; b.setAttribute("aria-pressed", estado[k].indexOf(v) >= 0 ? "true" : "false");
+        b.appendChild(document.createTextNode(ROTULO[v] || v));
+        b.appendChild(el("span", "n", String(n)));
+        b.addEventListener("click", function () {
+          var i = estado[k].indexOf(v); if (i >= 0) estado[k].splice(i, 1); else estado[k].push(v);
+          atualizar();
+        });
+        box.appendChild(b);
+      });
+    });
+    var nf = ["especie", "grupo", "idade", "porte", "marca"].reduce(function (n, k) { return n + estado[k].length; }, 0);
+    var b = document.getElementById("nFiltros"); b.hidden = !nf; b.textContent = nf;
+    document.getElementById("limparTudo").hidden = !(nf || estado.q);
+  }
+
+  function atualizar() { gravarUrl(); desenharChips(); filtrar(); }
+
+  function card(p) {
+    var b = el("button", "card"); b.type = "button";
+    var f = el("div", "foto"); var img = el("img"); img.loading = "lazy"; img.decoding = "async"; img.width = 360; img.height = 360;
+    img.src = p.pesos[0].capa; img.alt = p.nome + " " + p.quem; f.appendChild(img); b.appendChild(f);
+    var i = el("div", "info");
+    i.appendChild(el("span", "selo " + p.categoria.replace(/\s+/g, "-"), p.categoria));
+    i.appendChild(el("span", "nome", p.nome));
+    i.appendChild(el("span", "quem", p.quem + " · " + p.racas + (p.sabor && !/sem sabor/i.test(p.sabor) ? " · " + p.sabor : "")));
+    var ps = el("div", "pesos"); p.pesos.forEach(function (x) { ps.appendChild(el("span", "", x.peso)); }); i.appendChild(ps);
+    b.appendChild(i);
+    b.addEventListener("click", function () { abrir(p); });
+    return b;
+  }
+
+  function filtrar() {
+    var lista = document.getElementById("lista"); lista.innerHTML = "";
+    var r = DADOS.filter(function (p) { return passa(p); });
+    var frag = document.createDocumentFragment(); r.forEach(function (p) { frag.appendChild(card(p)); });
+    lista.appendChild(frag);
+    if (!r.length) lista.innerHTML = '<div class="vazio"><strong>Nada encontrado</strong>Tente outra palavra ou tire algum filtro.</div>';
+    var itens = r.reduce(function (n, p) { return n + p.pesos.length; }, 0);
+    document.getElementById("contagem").textContent = r.length + (r.length === 1 ? " ração" : " rações") + " · " + itens + " tamanhos";
+  }
+
+  /* ---------- detalhe ---------- */
+  var det = document.getElementById("det"), rolagem = 0;
+  function abrir(p, semHistorico) {
+    rolagem = window.scrollY;
+    det.innerHTML = "";
+    var topo = el("div", "det-topo");
+    var volta = el("button", "", "← Voltar"); volta.type = "button"; volta.addEventListener("click", function () { history.length > 1 && location.hash ? history.back() : fechar(); });
+    topo.appendChild(volta); topo.appendChild(el("span", "", p.nome));
+    det.appendChild(topo);
+    var corpo = el("div", "det-corpo");
+    var fotos = el("div", "det-fotos"), principal = el("div", "principal"), img = el("img");
+    img.alt = p.nome; img.width = 720; img.height = 720; principal.appendChild(img); fotos.appendChild(principal);
+    var minis = el("div", "miniaturas"); fotos.appendChild(minis);
+    corpo.appendChild(fotos);
+
+    var info = el("div", "det-info");
+    info.appendChild(el("span", "selo " + p.categoria.replace(/\s+/g, "-"), p.categoria));
+    var h = el("h1", "", p.nome); h.id = "detNome"; info.appendChild(h);
+    info.appendChild(el("p", "sub", p.marca));
+    if (p.grupo === "Medicamentosa") info.appendChild(el("div", "aviso-vet", "💊 Ração medicamentosa: vender só com orientação do veterinário."));
+    var fichas = el("div", "fichas");
+    [["Para quem", p.quem], ["Raças / porte", p.racas], [p.grupo === "Areia" ? "Tipo / perfume" : "Sabor", p.sabor], ["Categoria", p.categoria]].forEach(function (f) {
+      var d = el("div", "ficha"); d.appendChild(el("small", "", f[0])); d.appendChild(el("b", "", f[1])); fichas.appendChild(d);
+    });
+    info.appendChild(fichas);
+
+    info.appendChild(el("h2", "", "Tamanhos"));
+    var tam = el("div", "tamanhos"); info.appendChild(tam);
+    var zap = el("div", "zap"); var zc = el("code"); var zb = el("button", "", "Copiar"); zb.type = "button";
+    zap.appendChild(el("span", "", "Nome no WhatsApp:")); zap.appendChild(zc); zap.appendChild(zb); info.appendChild(zap);
+    var atual = 0;
+    function escolher(i) {
+      atual = i; img.src = p.pesos[i].capa; zc.textContent = p.pesos[i].whatsapp;
+      tam.querySelectorAll("button").forEach(function (b, j) { b.setAttribute("aria-pressed", j === i ? "true" : "false"); });
+      minis.querySelectorAll("button").forEach(function (b, j) { b.setAttribute("aria-current", j === i ? "true" : "false"); });
+    }
+    p.pesos.forEach(function (x, i) {
+      var b = el("button", "", x.peso); b.type = "button"; b.addEventListener("click", function () { escolher(i); }); tam.appendChild(b);
+      var m = el("button"); m.type = "button"; m.setAttribute("aria-label", "Foto " + x.peso);
+      var mi = el("img"); mi.src = x.capa; mi.alt = ""; mi.loading = "lazy"; m.appendChild(mi); m.addEventListener("click", function () { escolher(i); }); minis.appendChild(m);
+    });
+    zb.addEventListener("click", function () { copiar(p.pesos[atual].whatsapp); });
+
+    info.appendChild(el("h2", "", "Descrição"));
+    info.appendChild(el("div", "desc", p.descricao));
+    if (p.tabela) {
+      info.appendChild(el("h2", "", "Quanto dar por dia (toque para ampliar)"));
+      var tb = el("button", "tabela-img"); tb.type = "button"; var ti = el("img"); ti.src = p.tabela; ti.alt = "Tabela de consumo de " + p.nome; ti.loading = "lazy"; ti.width = 1080; ti.height = 1080; tb.appendChild(ti);
+      tb.addEventListener("click", function () { ampliar(p.tabela); });
+      info.appendChild(tb);
+    }
+    corpo.appendChild(info);
+    det.appendChild(corpo);
+    escolher(0);
+    det.hidden = false; det.scrollTop = 0;
+    document.body.style.overflow = "hidden";
+    if (!semHistorico && location.hash !== "#" + p.id) history.pushState(null, "", "#" + p.id);
+    volta.focus({ preventScroll: true });
+  }
+  function fechar() {
+    det.hidden = true; document.body.style.overflow = "";
+    window.scrollTo(0, rolagem);
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  }
+  function abrirDoHash() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    var p = id && DADOS.find(function (x) { return x.id === id; });
+    if (p) abrir(p, true); else if (!det.hidden) { det.hidden = true; document.body.style.overflow = ""; window.scrollTo(0, rolagem); }
+  }
+  window.addEventListener("popstate", abrirDoHash);
+
+  var zoom = document.getElementById("zoom");
+  function ampliar(src) { document.getElementById("zoomImg").src = src; zoom.hidden = false; }
+  document.getElementById("zoomFechar").addEventListener("click", function () { zoom.hidden = true; });
+  zoom.addEventListener("click", function (e) { if (e.target === zoom) zoom.hidden = true; });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (!zoom.hidden) zoom.hidden = true; else if (!det.hidden) history.back();
+  });
+
+  function toast(t) { var x = document.getElementById("toast"); x.textContent = t; x.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { x.hidden = true; }, 1800); }
+  function copiar(t) {
+    var ok = function () { toast("Copiado!"); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, fallback); else fallback();
+    function fallback() { var a = el("textarea"); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); ok(); } catch (e) {} a.remove(); }
+  }
+
+  /* ---------- busca e filtros ---------- */
+  var q = document.getElementById("q"), lq = document.getElementById("limparQ"), tq;
+  q.addEventListener("input", function () {
+    lq.hidden = !q.value; clearTimeout(tq);
+    tq = setTimeout(function () { estado.q = q.value.trim(); atualizar(); window.scrollTo({ top: 0 }); }, 150);
+  });
+  q.addEventListener("keydown", function (e) { if (e.key === "Enter") q.blur(); });
+  lq.addEventListener("click", function () { q.value = ""; lq.hidden = true; estado.q = ""; atualizar(); q.focus(); });
+  document.getElementById("limparTudo").addEventListener("click", function () {
+    estado = { q: "", especie: [], grupo: [], idade: [], porte: [], marca: [] }; q.value = ""; lq.hidden = true; atualizar();
+  });
+  var bf = document.getElementById("btnFiltros"), fs = document.getElementById("filtros");
+  bf.addEventListener("click", function () { var a = fs.classList.toggle("aberto"); bf.setAttribute("aria-expanded", a ? "true" : "false"); });
+  var tb = document.getElementById("topoBtn");
+  window.addEventListener("scroll", function () { tb.hidden = window.scrollY < 700; }, { passive: true });
+  tb.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+})();
+</script>
+</body>
+</html>
