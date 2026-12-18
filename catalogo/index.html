@@ -537,6 +537,7 @@ button { cursor: pointer; }
     if (p.grupo === "Medicamentosa") info.appendChild(el("div", "aviso-vet", "💊 Ração medicamentosa: vender só com orientação do veterinário."));
     var fichas = el("div", "fichas");
     [["Para quem", p.quem], ["Raças / porte", p.racas], [p.grupo === "Areia" ? "Tipo / perfume" : "Sabor", p.sabor], ["Categoria", p.categoria]].forEach(function (f) {
+      if (!f[1]) return;
       var d = el("div", "ficha"); d.appendChild(el("small", "", f[0])); d.appendChild(el("b", "", f[1])); fichas.appendChild(d);
     });
     info.appendChild(fichas);
