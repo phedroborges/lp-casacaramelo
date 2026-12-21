@@ -459,7 +459,7 @@ button { cursor: pointer; }
     var b = el("button", "card"); b.type = "button";
     var f = el("div", "foto"); var img = el("img"); img.loading = "lazy"; img.decoding = "async"; img.width = 360; img.height = 360;
     var vis = pesosVisiveis(p);
-    img.src = (vis[0] || p.pesos[0]).capa; img.alt = p.nome + " " + p.quem; f.appendChild(img); b.appendChild(f);
+    var pv = vis[0] || p.pesos[0]; img.src = pv.mini || pv.capa; img.alt = p.nome + " " + p.quem; f.appendChild(img); b.appendChild(f);
     var i = el("div", "info");
     i.appendChild(el("span", "selo " + p.categoria.replace(/\s+/g, "-"), p.categoria));
     i.appendChild(el("span", "nome", p.nome));
@@ -556,7 +556,7 @@ button { cursor: pointer; }
     p.pesos.forEach(function (x, i) {
       var b = el("button", "", x.peso); b.type = "button"; b.addEventListener("click", function () { escolher(i); }); tam.appendChild(b);
       var m = el("button"); m.type = "button"; m.setAttribute("aria-label", "Foto " + x.peso);
-      var mi = el("img"); mi.src = x.capa; mi.alt = ""; mi.loading = "lazy"; m.appendChild(mi); m.addEventListener("click", function () { escolher(i); }); minis.appendChild(m);
+      var mi = el("img"); mi.src = x.mini || x.capa; mi.alt = ""; mi.loading = "lazy"; m.appendChild(mi); m.addEventListener("click", function () { escolher(i); }); minis.appendChild(m);
     });
     zb.addEventListener("click", function () { compartilhar(p.pesos[atual]); });
 
