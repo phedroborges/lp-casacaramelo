@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://acasacaramelo.com.br/sitemap.xml
