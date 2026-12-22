@@ -167,6 +167,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   padding-inline: var(--gutter);
 }
 .hero__titulo {
+  margin: 0; font-weight: 400;
   text-align: center;
   font-family: var(--display);
   font-size: var(--t);
@@ -175,7 +176,6 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .hero__titulo--menor { font-size: calc(var(--t) * 0.62); line-height: 1.02; max-width: 17ch; margin-inline: auto; text-wrap: balance; }
 .hero__titulo span { display: block; }
 .hero__titulo .l1 { font-size: 0.78em; }
-.hero__titulo .l0 { font: 700 clamp(1rem, 0.85rem + 0.7vw, 1.4rem)/1.2 var(--texto); letter-spacing: 0; color: var(--branco); text-shadow: none; margin-bottom: 0.7em; }
 
 .hero__palco {
   position: relative;
@@ -186,7 +186,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .hero__quadro { position: relative; z-index: 2; display: grid; }
 .hero__cao {
   position: relative; z-index: 2;
-  width: min(760px, 96vw, calc((100svh - 3.6vh - 122px - var(--t) * 1.1) * 1.1));
+  width: min(760px, 96vw, calc((100svh - 3.6vh - 92px - var(--t) * 1.1) * 1.1));
   min-width: min(330px, 92vw);
   filter: drop-shadow(0 18px 0 rgba(74, 10, 54, 0.22));
 }
@@ -785,11 +785,10 @@ fbq('track', 'PageView');
 
   <div class="hero__cena">
   <div class="hero__titulos">
-    <h1 class="hero__titulo adesivo capa-0">
-      <span class="l0">Pet shop e veterinário em Mineiros</span>
+    <p class="hero__titulo adesivo capa-0">
       <span class="l1">Aqui o seu</span>
       <span class="l2">aumigo é rei!</span>
-    </h1>
+    </p>
   </div>
 
   <div class="hero__palco">
@@ -858,7 +857,7 @@ fbq('track', 'PageView');
 <section class="casa" id="casa" aria-labelledby="casa-t">
   <div class="wrap casa__grade">
     <div>
-      <h2 class="titulo" id="casa-t">Pet shop e veterinário em Mineiros, numa casa só.</h2>
+      <h1 class="titulo" id="casa-t">Pet shop e veterinário em Mineiros, numa casa só.</h1>
       <p class="lead">No nosso pet shop em Mineiros, a consulta, a vacina, o remédio, a ração e o brinquedo novo ficam no mesmo endereço. Você resolve tudo numa visita só, com gente que já chama o seu pet pelo nome.</p>
       <p class="casa__nota"><img src="assets/img/cao-piscando.webp" width="360" height="360" alt="" loading="lazy"><span><strong class="nota">5,0 no Google</strong> Mais de 70 avaliações de quem já é de casa.</span></p>
     </div>
