@@ -85,6 +85,24 @@ for p in racoes:
         MARCAS[m] = MARCAS.get(m, 0) + 1
 MARCAS = [m for m, _ in sorted(MARCAS.items(), key=lambda x: -x[1])]
 
+
+def faixa():
+    """faixa com as logos oficiais (assets/img/marca-*.webp, fundo branco): a lista vai duas vezes e anda metade, então o loop fecha sem emenda"""
+    from PIL import Image
+    itens = ""
+    for m in MARCAS:
+        arq = "marca-" + m.lower().replace("ó", "o").replace(" ", "-") + ".webp"
+        w, h = Image.open(PUB / "assets/img" / arq).size
+        # mesma área pra todas: logo comprida fica mais baixa, logo compacta fica mais alta
+        alt = min(84, max(40, round((8600 / (w / h)) ** .5)))
+        itens += f'<li><img src="/assets/img/{arq}" width="{round(alt * w / h)}" height="{alt}" alt="{m}" loading="lazy"></li>'
+    copia = re.sub(r'alt="[^"]*"', 'alt=""', itens)
+    return (f'<div class="faixa"><div class="faixa__trilho"><ul>{itens}</ul>'
+            f'<ul aria-hidden="true">{copia}</ul></div></div>')
+
+
+FAIXA = faixa()
+
 PAGINAS = [
     dict(
         url="veterinario-em-mineiros", nome="Consultório", cor="violeta",
@@ -205,7 +223,10 @@ PAGINAS = [
 <section class="bloco bloco--creme">
   <div class="wrap">
     <h2 class="titulo">As marcas de ração que a gente tem.</h2>
-    <ul class="marcas">{''.join(f'<li>{m}</li>' for m in MARCAS)}</ul>
+    <p class="lead">São {len(MARCAS)}, pra cães e gatos. Se a sua não estiver aqui, pergunte no WhatsApp.</p>
+  </div>
+  {FAIXA}
+  <div class="wrap">
     <div class="trio">
       <div><h3 class="sub">Pra cada fase</h3><p>Filhote, adulto, castrado e idoso, de porte pequeno, médio ou grande.</p></div>
       <div><h3 class="sub">Pra cada caso</h3><p>Ração medicamentosa, pra quando o veterinário recomenda uma dieta específica.</p></div>
@@ -320,7 +341,6 @@ def pagina(p):
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
 <header class="abre" id="topo">
-  <svg class="abre__aneis" aria-hidden="true"><use href="#aneis"/></svg>
   <div class="wrap topo">
     <a class="marca" href="/"><img src="/assets/img/logo-casa-caramelo.svg" width="314" height="44" alt="Casa Caramelo, página inicial"></a>
     <nav class="menu" aria-label="Páginas">{menu}
@@ -333,7 +353,7 @@ def pagina(p):
       <p class="lead">{p['lead']}</p>
       {botao(p['cta'])}
     </div>
-    <figure class="abre__foto"><div class="{'recorte' if p.get('recorte') else 'janela'}">{p['figura']}</div>{legenda}</figure>
+    <figure class="abre__foto"><svg class="abre__aneis" aria-hidden="true"><use href="#aneis"/></svg><div class="{'recorte' if p.get('recorte') else 'janela'}">{p['figura']}</div>{legenda}</figure>
   </div>
 </header>
 
