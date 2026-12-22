@@ -633,7 +633,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .rodape { background: var(--vinho-escuro); color: var(--creme-claro); padding: 64px 0 40px; font-size: 0.95rem; }
 @media (min-width: 768px) { .rodape { padding-bottom: 104px; } }
 .rodape__grade { display: grid; gap: 36px; }
-@media (min-width: 860px) { .rodape__grade { grid-template-columns: 1.3fr 1fr 1fr; } }
+@media (min-width: 860px) { .rodape__grade { grid-template-columns: 1.3fr 1fr 1.2fr 1fr; } }
 .rodape__marca img { width: min(280px, 80%); margin-bottom: 14px; }
 .rodape__marca p { margin: 0; }
 .rodape h2 { font-family: var(--display); color: var(--creme); font-size: 1.2rem; margin-bottom: 10px; }
@@ -777,11 +777,11 @@ fbq('track', 'PageView');
 <header class="hero" id="topo" data-capa="0">
   <div class="wrap topo">
     <a class="marca" href="#topo"><img src="assets/img/logo-casa-caramelo.svg" width="314" height="44" alt="Casa Caramelo"></a>
-    <nav class="menu" aria-label="Seções">
-      <a href="#consultorio">Consultório</a>
-      <a href="#loja">Loja</a>
-      <a href="#horarios">Horários</a>
-      <a href="#visita">Localização</a>
+    <nav class="menu" aria-label="Páginas">
+      <a href="/veterinario-em-mineiros/">Consultório</a>
+      <a href="/farmacia-veterinaria/">Farmácia</a>
+      <a href="/racao-e-acessorios/">Loja</a>
+      <a href="/causa-animal/">Causa animal</a>
       <a class="btn btn--creme menu__zap" href="https://tintim.link/s/yB8zr3EW" target="_blank" rel="noopener" aria-label="Chamar no WhatsApp">
         <svg class="ico" aria-hidden="true"><use href="#i-zap"/></svg><span class="rotulo">Chamar no WhatsApp</span>
       </a>
@@ -924,7 +924,7 @@ fbq('track', 'PageView');
       </div>
       <div>
         <h3 class="titulo">A farmácia pet mais completa de Mineiros.</h3>
-        <p>Você consulta e já passa na farmácia, no mesmo endereço. Prateleira cheia, do antipulgas ao remédio de uso contínuo, e gente que entende pra explicar a dose certinha.</p>
+        <p>Você consulta e já passa na farmácia, no mesmo endereço. Prateleira cheia, do antipulgas ao remédio de uso contínuo, e gente que entende pra explicar a dose certinha. <a class="link-seta" href="/farmacia-veterinaria/">Ver a farmácia</a></p>
         <ul class="etiquetas">
           <li>Antipulgas e carrapaticidas</li>
           <li>Vermífugos</li>
@@ -960,6 +960,7 @@ fbq('track', 'PageView');
         <h3 class="sub">Marque pelo WhatsApp ou chegue direto.</h3>
         <p><strong>Segunda a sexta:</strong> das 8h às 13h e das 15h às 18h.<br><strong>Sábado:</strong> das 7h30 às 14h.</p>
         <p>Responsável técnico: Fernando Costa Luciano, CRMV-GO 8293.</p>
+        <p><a class="link-seta" href="/veterinario-em-mineiros/">O que trazer na consulta</a></p>
       </div>
       <a class="btn btn--creme" href="https://tintim.link/s/yB8zr3EW" target="_blank" rel="noopener">
         <svg class="ico" aria-hidden="true"><use href="#i-zap"/></svg>Agendar uma consulta
@@ -973,7 +974,7 @@ fbq('track', 'PageView');
   <div class="wrap">
     <div class="loja__cabeca">
       <h2 class="titulo adesivo" id="loja-t">Da ração ao brinquedo, o pet shop completo de Mineiros.</h2>
-      <p class="lead">Prateleira cheia, gente que entende do assunto e atendimento de quem ama bicho. E se não der pra vir, a gente leva até você.</p>
+      <p class="lead">Prateleira cheia, gente que entende do assunto e atendimento de quem ama bicho. E se não der pra vir, a gente leva até você. <a class="link-seta" href="/racao-e-acessorios/">Ver as marcas de ração</a></p>
     </div>
 
     <div class="mosaico">
@@ -1098,7 +1099,7 @@ fbq('track', 'PageView');
         <li>APA Alto Garças</li>
         <li>Vizantu</li>
       </ul>
-      <p>A próxima ação sempre aparece primeiro no nosso Instagram: <a href="https://www.instagram.com/casacaramelo.myn/" target="_blank" rel="noopener">@casacaramelo.myn</a>.</p>
+      <p>A próxima ação sempre aparece primeiro no nosso Instagram: <a href="https://www.instagram.com/casacaramelo.myn/" target="_blank" rel="noopener">@casacaramelo.myn</a>. <a class="link-seta" href="/causa-animal/">Como participar</a></p>
     </div>
   </div>
 </section>
@@ -1216,9 +1217,16 @@ fbq('track', 'PageView');
         <img src="assets/img/logo-casa-caramelo.svg" width="314" height="44" alt="Casa Caramelo" loading="lazy">
         <p>Petshop em Mineiros-GO com consultório veterinário, medicamentos, rações e acessórios.</p>
       </div>
+      <nav aria-label="Páginas do site">
+        <h2>Conheça</h2>
+        <p><a href="/veterinario-em-mineiros/">Consultório veterinário</a></p>
+        <p><a href="/farmacia-veterinaria/">Farmácia veterinária</a></p>
+        <p><a href="/racao-e-acessorios/">Ração, acessórios e entrega</a></p>
+        <p><a href="/causa-animal/">Causa animal</a></p>
+      </nav>
       <div>
         <h2>Visite</h2>
-        <p>Av. Castelo Branco, Qd. 09, Lt. 10<br>Setor José de Oliveira Martins, Mineiros-GO</p>
+        <p>Av. Castelo Branco, Qd. 09, Lt. 10<br>Setor José de Oliveira Martins, <span style="white-space:nowrap">Mineiros-GO</span></p>
       </div>
       <div>
         <h2>Fale com a gente</h2>
